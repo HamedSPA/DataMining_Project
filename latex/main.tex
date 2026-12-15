@@ -1,0 +1,273 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=25mm,bottom=24mm,left=23mm,right=23mm,headheight=28pt,headsep=10mm]{geometry}
+\usepackage{graphicx,xcolor,tikz}
+\usetikzlibrary{calc}
+\usepackage[most]{tcolorbox}
+\usepackage{tabularray}
+\usepackage{fancyhdr,needspace,pdfpages,hyperref,listings}
+\usepackage{xepersian}
+\settextfont[Path=fonts/,Extension=.ttf,BoldFont={B Nazanin Bold}]{B Nazanin}
+\setlatintextfont[Path=fonts/,Extension=.otf,Scale=.86,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]{lmroman10}
+\setmonofont[Path=fonts/,Scale=.85,Extension=.otf,Ligatures=NoCommon]{lmmono10-regular}
+\definecolor{navy}{HTML}{123B66}
+\definecolor{blue}{HTML}{1769AA}
+\definecolor{teal}{HTML}{159BAA}
+\definecolor{ice}{HTML}{F2F8FC}
+\definecolor{lineblue}{HTML}{D7E5EF}
+\definecolor{ink}{HTML}{223447}
+\hypersetup{colorlinks=true,urlcolor=blue,pdftitle={Data Mining Project},pdfauthor={Data Mining Teaching Assistants},hypertexnames=false}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{9pt}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\bodyfont}{\fontsize{14}{26.5}\selectfont}
+\newcommand{\eng}[1]{\lr{#1}}
+\newcommand{\code}[1]{\lr{\texttt{#1}}}
+\newcommand{\stage}[1]{%
+ \par\Needspace{5\baselineskip}\addvspace{8mm}%
+ \begin{tcolorbox}[enhanced,colback=white,colframe=lineblue,boxrule=0pt,
+ borderline east={2.7pt}{0pt}{teal},arc=0pt,left=3mm,right=5mm,top=3mm,bottom=3mm,
+ before skip=0pt,after skip=6mm]
+ {\color{navy}\bfseries\fontsize{17}{25}\selectfont #1}
+ \end{tcolorbox}}
+\newcommand{\phase}[1]{\par\Needspace{4\baselineskip}\addvspace{6mm}{\color{navy}\bfseries\fontsize{16}{25}\selectfont #1}\par\vspace{1mm}}
+\newcommand{\subpart}[1]{%
+ \par\Needspace{4\baselineskip}\addvspace{7mm}\noindent
+ \begin{tikzpicture}[baseline=(n.base)]
+ \node[rounded corners=3pt,fill=ice,draw=lineblue,text=blue,
+ minimum height=7.5mm,minimum width=10mm,inner sep=2pt,font=\bfseries] (n) {#1)};
+ \end{tikzpicture}\par\nobreak\vspace{2mm}\nobreak}
+\newtcolorbox{quietbox}{enhanced,breakable,colback=ice,colframe=lineblue,
+ boxrule=.5pt,arc=2.5mm,left=5mm,right=5mm,top=3.5mm,bottom=3.5mm,
+ before skip=4mm,after skip=5mm}
+\newtcblisting{codeblock}{listing only,enhanced,breakable,
+ colback=ice,colframe=lineblue,boxrule=.5pt,arc=2mm,
+ left=4mm,right=4mm,top=3mm,bottom=3mm,before skip=2mm,after skip=4mm,
+ listing options={language={},basicstyle=\ttfamily\fontsize{11.5}{18}\selectfont,
+ columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,
+ aboveskip=0pt,belowskip=0pt}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\begin{tikzpicture}[baseline=(n.base)]
+ \node[inner sep=0pt] (logo) {\includegraphics[height=8mm]{assets/aut.png}};
+ \node[anchor=east,align=right,text=navy,font=\small\bfseries] (n)
+ at ([xshift=-3mm]logo.west) {\rl{پروژه‌ی درس}\\[-1pt]\rl{داده‌کاوی}};
+ \end{tikzpicture}}
+\fancyfoot[C]{\tikz[baseline=(p.base)]\node[fill=navy,rounded corners=3pt,
+ text=white,font=\small,minimum width=7mm,minimum height=5mm,inner sep=1pt] (p) {\thepage};}
+\begin{document}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south,inner sep=0pt] at ([yshift=24mm]current page.south)
+{\hbox{\special{pdf: ann width 65mm height 7mm depth 0mm << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (https://t.me/DM_Fall1405) >> >>}\hspace{65mm}\rule{0pt}{7mm}}};
+\end{tikzpicture}}]{assets/cover.pdf}
+\setcounter{page}{1}
+\bodyfont\color{ink}\raggedleft
+{\fontsize{13.5}{24}\selectfont\setlength{\parskip}{7pt}
+
+\begin{quietbox}
+هدف این پروژه طراحی و ارزیابی سیستمی برای تشخیص تقلب در خریدهای روزانه‌ی افراد است. هر نمونه خلاصه‌ی تراکنش‌های خرید یک نفر در ۲۴ ساعت است و سیستم برای آن یک برچسب پیش‌بینی می‌کند: عادی یا مشکوک به تقلب. پروژه در دو فاز انجام می‌شود.
+
+\end{quietbox}
+
+\phase{فاز اول ـ یادگیری از داده‌های دی و بهمن}
+در فاز اول، شبیه‌ساز داده‌های برچسب‌دار دی و بهمن را تولید می‌کند. با رسم نمودارها بررسی می‌کنیم که ویژگی‌های خرید چه ارتباطی با هم دارند و الگوهای خرید عادی و متقلبانه چقدر به هم شبیه اند. سپس داده‌ها را پیش‌پردازش می‌کنیم، سه طبقه‌بند آموزش می‌دهیم و عملکرد آن‌ها را روی یک مجموعه‌ی آزمون مشترک می‌سنجیم. در بخش امتیازی، شبکه‌ی \eng{RBF} هم به عنوان طبقه‌بند چهارم به این مقایسه اضافه می‌شود. این مقایسه نشان می‌دهد وقتی الگوی خرید به دوره‌ی آموزش شباهت دارد، از هر روش چه عملکردی می‌توان انتظار داشت.
+
+
+\phase{فاز دوم ـ تصمیم‌گیری هنگام ورود هر رویداد}
+در فاز دوم، شبیه‌ساز نمونه‌های اسفند را به ترتیب زمان و یکی یکی می‌فرستد. هر مدل باید با اطلاعاتی که تا همان لحظه دارد، درباره‌ی نمونه‌ی تازه تصمیم بگیرد. ابتدا مدل‌های آموزش دیده‌ی فاز اول را روی این جریان آزمایش می‌کنیم. سپس مدلی طراحی می‌کنیم که الگوی خریدهای اخیر را هم در تصمیم خود در نظر بگیرد. در پایان می‌بینیم با تغییر رفتار خرید در طول ماه، کدام روش تقلب‌های بیشتری شناسایی می‌کند و کدام یک هشدار اشتباه کمتری می‌دهد.
+
+
+\phase{گزارش و تحویل پروژه}
+\begin{quietbox}
+۱) کد هر دو شبیه‌ساز، کد و مدل‌های خود، گزارش \eng{PDF} و تمام فایل‌های تولیدشده در آخرین اجرای موفق هر بخش را در یک فایل \eng{ZIP} تحویل دهید. پوشه‌ی \code{data} و خروجی مدل‌هایی را که اجرا کرده اید، با همان ساختار پوشه‌ها نگه دارید. نام فایل تحویل \code{studentID\_DM\_Project.zip} است. ارسال نکردن داده‌های تولیدشده توسط شبیه‌سازها در اجرای خودتان، موجب کسر ۵۰ درصد نمره‌ی پروژه خواهد شد.
+
+\vspace{3mm}
+۲) برای هر نمودار یا تصویر عنوان بنویسید. در نمودارها نام و واحد محورهای مربوط را مشخص کنید و زیر هر شکل در چند جمله توضیح دهید چه الگویی می‌بینید و آن الگو چه ارتباطی با تشخیص تقلب دارد.
+
+\end{quietbox}
+}
+\bodyfont
+
+\clearpage
+\stage{مرحله‌ی ۱ ـ شناخت و آماده‌سازی داده‌ها}
+فایل \eng{ZIP} پروژه را استخراج کنید. ترمینال را در پوشه ای که \code{phase1.py} در آن است باز کنید و دستور زیر را با پایتون \eng{3.9+} اجرا کنید.
+
+\begin{LTR}
+\begin{codeblock}
+python phase1.py
+\end{codeblock}
+\end{LTR}
+
+پوشه‌ی \code{data/} شامل ۲۰۰۰ نمونه‌ی آموزش و ۲۰۰ نمونه‌ی آزمون است. ویژگی‌ها در \code{train\_features.csv} و \code{test\_features.csv} و برچسب‌ها در \code{train\_labels.csv} و \code{test\_labels.csv} قرار دارند. در هر مجموعه، ویژگی‌ها و برچسب را با \code{event\_id} به هم وصل کنید. برچسب ۱ به معنای تقلب و برچسب ۰ به معنای رفتار عادی است. ده ویژگی، تعداد خریدها و پذیرنده‌های مختلف، مبالغ خرید به ریال و فاصله‌های زمانی خریدها به دقیقه را توصیف می‌کنند.
+
+\subpart{الف}در داده‌های آموزش، برای هر جفت ویژگی جدول زیر یک نمودار پراکندگی رسم کنید و ضریب همبستگی پیرسون را به دست آورید. علامت و شدت هر رابطه را با توجه به معنای آن دو ویژگی تفسیر کنید.
+
+
+\begin{center}
+\begin{tblr}{width=\linewidth,colspec={X[c]X[c]},colsep=6pt,rowsep=8pt,
+ row{1}={bg=navy,fg=white,font=\bfseries},row{even}={bg=ice},
+ hlines={lineblue},vlines={lineblue}}
+ویژگی دوم & ویژگی اول\\
+\code{distinct\_merchants\_24h} & \code{purchase\_count\_24h}\\
+\code{mean\_gap\_minutes} & \code{purchase\_count\_24h}\\
+\code{largest\_purchase\_irr} & \code{mean\_purchase\_irr}\\
+\code{purchase\_span\_minutes} & \code{mean\_purchase\_irr}
+\end{tblr}
+\end{center}
+
+\subpart{ب}دامنه‌ی تغییرات ویژگی‌ها را مقایسه کنید. برای تحلیل مؤلفه‌های اصلی و برای هر طبقه‌بند چه پیش‌پردازشی مناسب است و چرا؟ پارامترهای پیش‌پردازش را فقط از داده‌های آموزش برآورد کنید. شناسه و زمان \code{event\_time\_sh} را برای تطبیق و مرتب‌سازی رکوردها نگه دارید و مدل‌های ثابت را با ده ویژگی خرید آموزش دهید.
+
+
+\subpart{پ}برای تعداد خرید، میانگین مبلغ خرید و میانگین فاصله‌ی زمانی بین دو خرید پیاپی، سه هیستوگرام از داده‌های آموزش رسم کنید. در هر نمودار، دو کلاس را با مرزهای بازه‌ی یکسان نمایش دهید. در چه محدوده‌هایی دو کلاس هم پوشانی دارند؟
+
+
+\subpart{ت}تحلیل مؤلفه‌های اصلی \eng{(PCA)} را روی ده ویژگی آماده شده‌ی مجموعه‌ی آموزش انجام دهید. نمونه‌ها را در فضای سه مؤلفه‌ی نخست رسم کنید و رنگ هر نقطه را بر اساس کلاس آن تعیین کنید. سهم واریانس هر مؤلفه، محل تمرکز نقاط عادی و جایگاه نمونه‌های تقلب را گزارش کنید.
+
+
+\stage{مرحله‌ی ۲ ـ آموزش و آزمون طبقه‌بندها}
+\subpart{الف}سه طبقه‌بند آموزش دهید: رگرسیون لجستیک، درخت تصمیم و یک طبقه‌بند دیگر به انتخاب خودتان. برای هر طبقه‌بند، پیش‌پردازش و تنظیمات آن را توضیح دهید. تنظیمات را با اعتبارسنجی روی داده‌های آموزش انتخاب کنید. هر مدل و پیش‌پردازش برازش شده‌ی آن را برای مرحله‌ی بعد ذخیره کنید.
+
+
+\begin{quietbox}
+طبقه‌بند چهارم (امتیازی): می‌توانید علاوه بر سه روش بالا، یک شبکه‌ی \eng{RBF} نیز پیاده کنید. برای این کار، مراکز را با \eng{K-Means} پیدا کنید و طبقه‌بند خروجی را با ویژگی‌های حاصل از شباهت گاوسی به این مراکز آموزش دهید. راهنمای پیاده سازی: \href{https://mccormickml.com/2013/08/15/radial-basis-function-network-rbfn-tutorial/}{\eng{RBF Network Tutorial}}
+
+\end{quietbox}
+\subpart{ب}همه‌ی طبقه‌بندهایی را که آموزش داده اید، روی همان ۲۰۰ نمونه‌ی آزمون ارزیابی کنید. برای هر روش، صحت کلی \eng{(Accuracy)} و برای کلاس تقلب، دقت \eng{(Precision)}، بازخوانی \eng{(Recall)} و امتیاز \eng{F1} را محاسبه و مقایسه کنید. با توجه به فراوانی دو کلاس، چرا ممکن است صحت کلی بالا باشد ولی بسیاری از تقلب‌ها شناسایی نشوند؟
+
+
+\stage{مرحله‌ی ۳ ـ آزمایش طبقه‌بندها در جریان بلادرنگ اسفند}
+در این مرحله مدل‌های آموزش دیده‌ی مرحله‌ی دوم را روی جریان خریدهای اسفند آزمایش کنید. شبیه‌ساز \code{phase2.py} هر بار یک نمونه می‌فرستد و برای تولید نمونه‌ی بعدی منتظر پاسخ مدل می‌ماند.
+
+برای هر مدل، شبیه‌ساز در مسیر زیر آماده است. پوشه‌ی چهارم مخصوص کسانی است که در مرحله‌ی دوم شبکه‌ی \eng{RBF} را هم آموزش داده اند. \textbf{این فایل را تغییر ندهید.}
+
+
+\begin{center}
+\begin{tblr}{width=\linewidth,colspec={X[c]X[c]},colsep=5pt,rowsep=8pt,
+ row{1}={bg=navy,fg=white,font=\bfseries},row{even}={bg=ice},
+ hlines={lineblue},vlines={lineblue}}
+مسیر شبیه‌ساز آماده & مدل مرحله‌ی دوم\\
+\code{step3/model\_1/phase2.py} & رگرسیون لجستیک\\
+\code{step3/model\_2/phase2.py} & درخت تصمیم\\
+\code{step3/model\_3/phase2.py} & طبقه‌بند انتخابی شما\\
+\code{step3/model\_4/phase2.py} & شبکه‌ی \eng{RBF} (امتیازی)
+\end{tblr}
+\end{center}
+
+\subpart{الف}فایل مدل را بسازید. در پوشه‌ی هر مدلی که آموزش داده اید، کنار \code{phase2.py} یک فایل به نام \code{model.py} بسازید. تابع زیر را در آن تعریف کنید. شیوه‌ی پیاده سازی آن با شماست.
+
+\begin{LTR}
+\begin{codeblock}
+def predict(historical_data, sample_json):
+\end{codeblock}
+\end{LTR}
+
+\textbf{ورودی اول} یک دیکشنری پایتون است که دو فهرست دارد. \code{historical\_data["train"]} شامل تمام ۲۰۰۰ نمونه ی آموزش دی و بهمن است؛ هر نمونه ده ویژگی خرید و یک \code{label} دارد. \code{historical\_data["stream"]} شامل ده ویژگی نمونه‌هایی است که پیش از نمونه‌ی فعلی رسیده اند، به ترتیب ورود و بدون برچسب. این فهرست برای نمونه‌ی اول خالی است. مثلاً هنگام پیش‌بینی نمونه‌ی سوم، ساختار \textbf{ورودی اول} چنین است:
+
+\begin{LTR}
+\begin{codeblock}
+{"train": [train_1, ..., train_2000], "stream": [sample_1, sample_2]}
+\end{codeblock}
+\end{LTR}
+
+\textbf{ورودی دوم} یک متن \eng{JSON} است که فقط ده ویژگی نمونه‌ی جدید را دارد. با \code{import json} و سپس \code{sample = json.loads(sample\_json)} ویژگی‌های نمونه را بخوانید. در تابع، پیش‌پردازش و مدل آموزش‌دیده‌ی همان پوشه را روی نمونه اجرا کنید. در پایان، برای نمونه‌ی سالم عدد صحیح ۰ و برای تقلب عدد صحیح ۱ را برگردانید.
+
+
+\begin{quietbox}
+\textbf{نکته:} در مرحله‌ی سوم معمولاً نیازی به استفاده از \code{historical\_data} در تابع \code{predict} ندارید. اگر برای پیش‌بینی به نمونه‌های آموزشی نیاز دارید، مانند روش نزدیک ترین همسایه‌ها \eng{(KNN)}، آن‌ها را از \code{historical\_data["train"]} بخوانید.
+
+\end{quietbox}
+\Needspace{13\baselineskip}
+\subpart{ب}اجرا و ارزیابی کنید. بعد از نوشتن \code{model.py}، در پوشه‌ی هر مدل یک بار دستور زیر را اجرا کنید:
+
+\begin{LTR}
+\begin{codeblock}
+python phase2.py
+\end{codeblock}
+\end{LTR}
+
+شبیه‌ساز، \code{model.py} همان پوشه را \code{import} می‌کند و به ازای هر نمونه، یک بار \code{predict} را صدا می‌زند. پاسخ شما را در \code{outputs.json} ذخیره می‌کند، نمونه را به سابقه اضافه می‌کند و سپس نمونه‌ی بعدی را می‌سازد. پس از پایان جریان ۲۷۰۰ نمونه ای، برچسب‌های واقعی را در \code{labels.json} همان پوشه می‌نویسد. همه‌ی مدل‌ها جریان یکسانی دریافت می‌کنند.
+
+با کلید \code{event\_id}، مقدار \code{prediction} در فایل اول را به \code{label} در فایل دوم وصل کنید. یک جدول با یک سطر برای هر مدل و چهار ستون برای \eng{Accuracy}، \eng{Precision}، \eng{Recall} و \eng{F1} بسازید. کدام مدل نسبت به آزمون مرحله‌ی دوم بیشترین تغییر را داشته است و این تغییر در کدام معیار دیده می‌شود؟
+
+
+\stage{مرحله‌ی ۴ ـ طراحی و آزمایش یک مدل پویا}
+در این مرحله روشی طراحی کنید که هنگام ورود هر نمونه، الگوی خریدهای اخیر را هم در نظر بگیرد. برای مثال، با نزدیک شدن به عید نوروز، تعداد تراکنش‌ها افزایش می‌یابد و رفتاری که در دی ماه غیرعادی بود، ممکن است در اسفند طبیعی باشد. مدل پویا باید بتواند برای دو نمونه با ده ویژگی یکسان، بسته به سابقه‌ی خریدها تا آن لحظه، تصمیم متفاوتی بگیرد.
+
+برای اینکه بتوانید مدل پویا را با طبقه‌بندهای مرحله‌ی سوم مقایسه کنید، همان شبیه‌ساز جریان اسفند در مسیر زیر قرار دارد. فایل شبیه‌ساز آماده است و نباید آن را تغییر دهید.
+
+\begin{LTR}
+\begin{codeblock}
+step4/model_dynamic/phase2.py
+\end{codeblock}
+\end{LTR}
+
+
+\subpart{الف}این بار یک مدل پویا \eng{(dynamic)} بسازید که هنگام تصمیم‌گیری، علاوه بر آنچه از داده‌های آموزشی آموخته است، از نمونه‌های اخیر جریان هم استفاده کند. مانند مرحله‌ی سوم، در پوشه‌ی \code{step4/model\_dynamic}، کنار شبیه‌ساز، یک فایل \code{model.py} بسازید و تابع زیر را در آن تعریف کنید:
+
+\begin{LTR}
+\begin{codeblock}
+def predict(historical_data, sample_json):
+\end{codeblock}
+\end{LTR}
+
+\textbf{ورودی اول} یک دیکشنری با دو فهرست است. فهرست \code{historical\_data["train"]} ده ویژگی و برچسب هر یک از ۲۰۰۰ نمونه‌ی آموزش را در بر دارد. فهرست \code{historical\_data["stream"]} شامل ده ویژگی نمونه‌های قبلی همین اجرا به ترتیب ورود است. برای اولین تصمیم این فهرست خالی است؛ از تصمیم دوم به بعد، شبیه‌ساز خودش آن را به روز می‌کند.
+
+\textbf{ورودی دوم}، \code{sample\_json}، متن \eng{JSON} شامل ده ویژگی نمونه‌ی فعلی است. آن را با \code{json.loads(sample\_json)} بخوانید. برای همان نمونه یک عدد صحیح برگردانید: ۰ برای سالم یا ۱ برای تقلب.
+
+
+\begin{quietbox}
+\textbf{راهنمایی:} چند درصد نمونه‌های آموزش برچسب تقلب دارند؟ این درصد را \eng{n} بنامید و فرض کنید سهم تقلب در اسفند نیز تقریباً همین قدر است. برچسب‌های آموزش را فقط برای تخمین این درصد به کار ببرید. یک راه این است که به هر نمونه بر اساس میزان تفاوت آن با الگوی خریدهای اخیر، امتیاز پرت بودن بدهید. آستانه را طوری انتخاب کنید که حدود \eng{n} درصد امتیازهای قبلی بالاتر از آن باشند. اگر امتیاز نمونه‌ی جدید از این آستانه گذشت، آن را مشکوک اعلام کنید. در ابتدای جریان می‌توانید از نمونه‌های آموزش به عنوان سابقه استفاده کنید.
+
+\end{quietbox}
+\Needspace{19\baselineskip}
+\subpart{ب}اجرا و ارزیابی کنید. در پوشه‌ی \code{step4/model\_dynamic} دستور زیر را اجرا کنید:
+
+\begin{LTR}
+\begin{codeblock}
+python phase2.py
+\end{codeblock}
+\end{LTR}
+
+شبیه‌ساز \code{model.py} را \code{import} می‌کند، برای هر نمونه یک بار \code{predict} را صدا می‌زند و تصمیم را در \code{outputs.json} می‌نویسد. سپس نمونه به سابقه افزوده می‌شود و نوبت نمونه‌ی بعدی می‌رسد. در پایان، \code{labels.json} حاوی برچسب‌های واقعی همان جریان اسفند در کنار فایل پیش‌بینی‌ها قرار می‌گیرد.
+
+برای تکمیل ستون‌های «آزمون فاز اول» در جدول مرحله‌ی پنجم، در همین پوشه مدل پویا را روی ۲۰۰ نمونه‌ی آزمون دی و بهمن هم اجرا کنید:
+
+\begin{LTR}
+\begin{codeblock}
+python phase2.py --test
+\end{codeblock}
+\end{LTR}
+
+این بار شبیه‌ساز فایل‌های \code{outputs.json} و \code{labels.json} را در زیرپوشه‌ی \code{test} ذخیره می‌کند.
+
+
+\clearpage
+{\fontsize{13.5}{25.5}\selectfont\setlength{\parskip}{8pt}
+\stage{مرحله‌ی ۵ ـ مقایسه‌ی نتایج و انتخاب روش}
+\subpart{الف}جدول را کامل کنید. نتایج آزمون دی و بهمن را از مرحله‌های دوم و چهارم و نتایج جریان اسفند را از خروجی مرحله‌های سوم و چهارم بردارید. پیش‌بینی هر روش را از \code{outputs.json} بخوانید و با استفاده از \code{event\_id} به برچسب همان نمونه در \code{labels.json} وصل کنید. نام طبقه‌بند انتخابی را در جدول بنویسید. سطر \eng{RBF} را فقط در صورت انجام بخش امتیازی پُر کنید. در هر دو مجموعه، تقلب کلاس مثبت است.
+
+
+\begin{center}
+{\fontsize{12}{18}\selectfont
+\begin{tblr}{width=\linewidth,colspec={*{8}{X[c]}Q[r,wd=25mm]},colsep=2pt,rowsep=5pt,
+ row{1}={bg=navy,fg=white,font=\bfseries},row{2}={bg=ice},
+ row{4,6}={bg=ice},hlines={lineblue},vlines={lineblue},
+ cell{1}{9}={r=2}{c},cell{1}{1}={c=4}{c},cell{1}{5}={c=4}{c}}
+کل جریان اسفند & & & & آزمون فاز اول & & & & روش\\
+\eng{F1} & \eng{Recall} & \eng{Precision} & \eng{Accuracy} & \eng{F1} & \eng{Recall} & \eng{Precision} & \eng{Accuracy} & \\
+ & & & & & & & & رگرسیون لجستیک\\
+ & & & & & & & & درخت تصمیم\\
+ & & & & & & & & طبقه‌بند انتخابی\\
+ & & & & & & & & شبکه‌ی \eng{RBF} (امتیازی)\\
+ & & & & & & & & روش پویا
+\end{tblr}}
+\end{center}
+\subpart{ب}نتایج را تحلیل کنید. برای هر روشی که اجرا کرده اید، ماتریس درهم ریختگی کل اسفند را به دست آورید. سپس اسفند را به سه بازه‌ی متوالی ۹۰۰ رویدادی تقسیم و چهار معیار را برای هر بازه محاسبه کنید. دو روش با الگوی خطای متفاوت انتخاب کنید. در کدام بازه هشدار اشتباه یا تقلب ازدست رفته بیشتر شده است؟ برای تفسیر این تغییر، روند تعداد خرید، میانگین مبلغ خرید و میانگین فاصله‌ی خریدها را در طول ماه رسم کنید و تحلیل را به داده‌های همان بازه ربط دهید.
+
+نتیجه‌گیری خود از آزمایش‌های این پروژه را در یک پاراگراف شرح دهید.
+
+
+}
+\end{document}

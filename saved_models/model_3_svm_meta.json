@@ -1,0 +1,11 @@
+{
+  "model_key": "model_3_svm",
+  "display_name": "SVM (RBF Kernel)",
+  "dataset_id": "741426d2dc9172b989685d6d8ac59e7bbfc7ae1603a49033fe50e4584cbf1c87",
+  "best_cv_f1": 0.9744888023369036,
+  "best_params": {
+    "clf__C": 0.5,
+    "clf__class_weight": null,
+    "clf__gamma": 0.05
+  }
+}

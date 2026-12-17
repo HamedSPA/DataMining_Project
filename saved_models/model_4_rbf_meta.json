@@ -1,0 +1,12 @@
+{
+  "model_key": "model_4_rbf",
+  "display_name": "RBF Network (Bonus)",
+  "dataset_id": "741426d2dc9172b989685d6d8ac59e7bbfc7ae1603a49033fe50e4584cbf1c87",
+  "best_cv_f1": 0.9622374955496917,
+  "best_params": {
+    "clf__C": 1.0,
+    "clf__class_weight": null,
+    "rbf__gamma": null,
+    "rbf__n_centers": 35
+  }
+}

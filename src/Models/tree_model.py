@@ -156,6 +156,7 @@ def get_model_and_grid():
   ])
   param_grid = {
       "clf__max_depth": [4, 6, 10, None],
+
       "clf__min_samples_leaf": [1, 3, 5],
       "clf__class_weight": [None, "balanced"],
   }
